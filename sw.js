@@ -1,8 +1,8 @@
-/* 2K 赛事经理 · Service Worker（v8）
+/* 2K 赛事经理 · Service Worker（v9）
  * 数据接口：网络优先 + 缓存兜底（数据要新鲜，不做先旧后新）。
  * 页面壳：网络优先；1.2 秒内网络没回来且有缓存时，先用缓存顶上（后台继续更新）。
  */
-var CACHE = 'kj2k-shell-v8';
+var CACHE = 'kj2k-shell-v9';
 var DATA_CACHE = 'kj2k-data-v4';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
