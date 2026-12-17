@@ -6775,18 +6775,9 @@ header{
         else if(o.status===403&&/^\s*<(html|!doctype)/i.test(o.text||'')) retry=true;
         /* v1045：配额耗尽的 403 不重试（重试也没用，只会拖死整条链） */
         else if(o.status===403&&quotaDead(o.text,o.status)) retry=false;
-        /* v1045：cors.dev 失败且还没试过 corx → 回落到 corx，避免单点故障 */
-        if(!retry && j.relayName==='cors.dev' && j.fallback!==1 && j.tgt && !blk('CORX')){
-          j.fallback=1; j.tries=0; j.relayName='CORX';
-          RUN=0;
-          fetchTO(corxUrl(j.tgt), j.init, 15000).then(function(o2){
-            if(quotaDead(o2.text,o2.status)) markFail('CORX');
-            else if(o2.status>0&&o2.status<500) markOK('CORX');
-            done(o2);
-          });
-          pump();
-          return;
-        }
+        /* v1045-j：cors.dev 是当前唯一可靠中转；它失败就直接失败，
+           不再回落到已废的 corx（回落只会再浪费 15 秒）。
+           页面本身有 IndexedDB/localStorage 缓存兜底，失败不会导致空白。 */
         if(retry&&j.tries<3){ j.tries++; RUN=0; setTimeout(function(){ Q.push(j); pump(); },dly); pump(); return; }
         RUN=0;
         if(o.status>0){ var rr=mkRes(o.text,o.status); if(rr){ try{j.resolve(rr);}catch(e){} pump(); return; } }
@@ -6834,11 +6825,16 @@ header{
           Q.push({url:uu,init:init||{},tries:0,resolve:res,reject:rej,tgt:orig,relayName:'cors.dev'});
           pump(); return;
         }
-        /* corx：被拉黑就直接改用 cors.dev */
-        if(blk('CORX')&&orig){
+        /* v1045-j：corx 一律改写到 cors.dev。
+           原因：corx 的日配额（x-corx-quota-day-remaining）耗尽后返回 403 且不带 CORS 头，
+           浏览器侧表现为 ERR_FAILED，还要占队列 15 秒；cors.dev 实测 200 且正确回显 Origin。
+           熔断只是兜底，这里直接换源，从根上不再打 corx。 */
+        if(orig){
           Q.push({url:corsUrl(orig),init:init||{},tries:0,resolve:res,reject:rej,tgt:orig,relayName:'cors.dev'});
           pump(); return;
         }
+        /* 没有可还原的目标 URL，只能直连 corx（并受熔断保护） */
+        if(blk('CORX')){ Q.push({url:uu,init:init||{},tries:0,resolve:res,reject:rej,tgt:'',relayName:'CORX'}); pump(); return; }
         Q.push({url:uu,init:init||{},tries:0,resolve:res,reject:rej,tgt:orig,relayName:'CORX'});
         pump();
       });
