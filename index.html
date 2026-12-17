@@ -247,7 +247,12 @@ function seeds(){
     for(var k=0;k<sched.length;k++){
       var su='https://slamdunk.sports.sina.com.cn/api?p=radar&s=schedule&a=date_span&date='+sched[k]+'&span=7';
       arr.push('https://proxy.cors.dev/'+su);
-      arr.push('https://corx.envx.cn/fetch?url='+encodeURIComponent(su)+'&corx-key=corx_wurhkSx9Z5GkXBs85bu8iyqJ-963qATW');
+      /* v1045-i：corx 已被熔断（配额耗尽）时不再预取它，避免无谓失败拖慢首屏 */
+      try{var _cxq=window.__CXQ2||window.__CXQ;
+        var _blk=(_cxq&&_cxq.blacklist)?_cxq.blacklist():null;
+        if(!(_blk&&_blk.CORX&&_blk.CORX.until>Date.now()))
+          arr.push('https://corx.envx.cn/fetch?url='+encodeURIComponent(su)+'&corx-key=corx_wurhkSx9Z5GkXBs85bu8iyqJ-963qATW');
+      }catch(_e){}
     }
   }
   return arr;
@@ -6686,8 +6691,9 @@ header{
     var BLACK={};
     var BLK_MS=10*60*1000, FAIL_TH=3;
     function blk(n){ var b=BLACK[n]; return !!(b&&b.until>Date.now()); }
-    function markFail(n){ var b=BLACK[n]||(BLACK[n]={fail:0,until:0}); b.fail++; if(b.fail>=FAIL_TH){ b.until=Date.now()+BLK_MS; b.fail=0; } }
-    function markOK(n){ if(BLACK[n]) BLACK[n].fail=0; }
+    function saveBlk(){ try{ localStorage.setItem('kj:relayblk',JSON.stringify(BLACK)); }catch(e){} }
+    function markFail(n){ var b=BLACK[n]||(BLACK[n]={fail:0,until:0}); b.fail++; if(b.fail>=FAIL_TH){ b.until=Date.now()+BLK_MS; b.fail=0; try{saveBlk();}catch(e){} } }
+    function markOK(n){ if(BLACK[n]){ BLACK[n].fail=0; try{saveBlk();}catch(e){} } }
 
     function urlOf(x){ return typeof x==='string'?x:((x&&x.url)||''); }
     function isCorx(u){ return u.indexOf(CORX)>=0; }
@@ -6837,7 +6843,12 @@ header{
         pump();
       });
     }
-    try{ W.__CXQ2={isCorx:isCorx,go:go,queue:function(){return Q.length;},blacklist:function(){return JSON.parse(JSON.stringify(BLACK));},reset:function(){BLACK={};}}; }catch(e){}
+    /* v1045-i：熔断状态落 localStorage，跨页面/跨启动沿用，避免每次都重踩 corx 配额 */
+    try{
+      var _ls=null; try{_ls=JSON.parse(localStorage.getItem('kj:relayblk')||'null');}catch(e){}
+      if(_ls&&typeof _ls==='object'){ for(var _k in _ls){ var _b=_ls[_k]||{}; if(Number(_b.until||0)>Date.now()) BLACK[_k]={fail:Number(_b.fail||0),until:Number(_b.until||0)}; } }
+    }catch(e){}
+    try{ W.__CXQ2={isCorx:isCorx,go:go,queue:function(){return Q.length;},blacklist:function(){return JSON.parse(JSON.stringify(BLACK));},reset:function(){BLACK={};saveBlk();}}; }catch(e){}
     var F=W.fetch;
     W.fetch=function(input,init){
       try{
