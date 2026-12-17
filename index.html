@@ -1947,7 +1947,7 @@ try{
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 }catch(e){}})();
 
-try{setInterval(function(){try{if(S.view==="review"&&!document.hidden)reviewPoolGuard()}catch(e){}},4000)}catch(e){}window.__VER="1040";window.__BUILD="v1040corxq";try{var _hjR=JSON.parse(localStorage.getItem("kjhost:doc")||"null");if(_hjR&&_hjR.doc&&!((_hjR.doc.games||[]).length)){var _hjDd=new Date(),_hjT=_hjDd.getFullYear()+"-"+("0"+(_hjDd.getMonth()+1)).slice(-2)+"-"+("0"+_hjDd.getDate()).slice(-2);var _hjO=String(_hjR.doc.openDay||"").slice(0,10);if(_hjO&&_hjO!==_hjT){_hjR.doc.updated="";_hjR.doc.openDay=_hjT;localStorage.setItem("kjhost:doc",JSON.stringify(_hjR))}}}catch(_hje){};;try{setTimeout(function(){try{var V=Number(window.__VER||0)||0;if(Date.now()-Number(localStorage.getItem("nba2k:verchk")||0)<18e5)return;localStorage.setItem("nba2k:verchk",String(Date.now()));fetch(location.pathname+"?__p="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/__VER="(\d+)"/.exec(String(t||""));if(!m)return;var sv=Number(m[1])||0;if(!(sv>V))return;var k="kj:upd:"+sv;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}var un="";try{un=encodeURIComponent(localStorage.getItem("nba2k:uname")||"")}catch(e){}location.replace(location.pathname+"?v="+Date.now()+(un?"&u="+un:""))}).catch(function(){})}catch(e){}},7000)}catch(e){}window.__BLD="v968 状态条常显并按实际出分显示；工资按当天实际覆盖计数；未来场缺队明确提示；主播空态说真话；仍单源KJG算分";try{ document.addEventListener('DOMContentLoaded', function(){
+try{setInterval(function(){try{if(S.view==="review"&&!document.hidden)reviewPoolGuard()}catch(e){}},4000)}catch(e){}window.__VER="1041";window.__BUILD="v1041verchip";try{var _hjR=JSON.parse(localStorage.getItem("kjhost:doc")||"null");if(_hjR&&_hjR.doc&&!((_hjR.doc.games||[]).length)){var _hjDd=new Date(),_hjT=_hjDd.getFullYear()+"-"+("0"+(_hjDd.getMonth()+1)).slice(-2)+"-"+("0"+_hjDd.getDate()).slice(-2);var _hjO=String(_hjR.doc.openDay||"").slice(0,10);if(_hjO&&_hjO!==_hjT){_hjR.doc.updated="";_hjR.doc.openDay=_hjT;localStorage.setItem("kjhost:doc",JSON.stringify(_hjR))}}}catch(_hje){};;try{setTimeout(function(){try{var V=Number(window.__VER||0)||0;if(Date.now()-Number(localStorage.getItem("nba2k:verchk")||0)<18e5)return;localStorage.setItem("nba2k:verchk",String(Date.now()));fetch(location.pathname+"?__p="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/__VER="(\d+)"/.exec(String(t||""));if(!m)return;var sv=Number(m[1])||0;if(!(sv>V))return;var k="kj:upd:"+sv;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}var un="";try{un=encodeURIComponent(localStorage.getItem("nba2k:uname")||"")}catch(e){}location.replace(location.pathname+"?v="+Date.now()+(un?"&u="+un:""))}).catch(function(){})}catch(e){}},7000)}catch(e){}window.__BLD="v968 状态条常显并按实际出分显示；工资按当天实际覆盖计数；未来场缺队明确提示；主播空态说真话；仍单源KJG算分";try{ document.addEventListener('DOMContentLoaded', function(){
   try{
     var b=document.createElement('div'); b.id='__verbadge';
     b.textContent='v'+window.__VER;
@@ -4914,7 +4914,18 @@ function faceoffHtml(t,_best){try{reviewWageFix()}catch{}try{if(_best){var e=bes
       }).catch(function(){
         return getText(APPS[0]).catch(function(){ return null; });
       });
-    }).catch(function(){ return null; });
+    }).catch(function(){ return null; })
+    .then(function(h){
+      if(h) return h;
+      /* v1041：gitee 配置没更高版本时，再兜底查 GitHub Pages 的 ver.txt + index.html */
+      return getText('https://lipukui.github.io/nba2k-manager/ver.txt').then(function(t){
+        var sv = num(String(t||'').replace(/[^0-9]/g,''));
+        if(!(sv > num(window.__VER))) return null;
+        return getText('https://lipukui.github.io/nba2k-manager/index.html?u=' + Date.now()).then(function(h2){
+          return (h2 && h2.length > 200000 && verOf(h2) > num(window.__VER)) ? h2 : null;
+        });
+      }).catch(function(){ return null; });
+    });
   }
   function chip(){ var e=document.getElementById('verChip'); if(e) e.textContent='v'+num(window.__VER); }
   chip();
@@ -6609,6 +6620,20 @@ header{
     };
   }catch(e){}
 })();
+</script>
+<style id="v1041-verchip">#verChip{display:inline-block!important;visibility:visible!important;opacity:1!important}</style>
+<script id="v1041-verfix">
+(function(){try{
+  function fix(){
+    var e=document.getElementById('verChip');
+    if(!e) return;
+    e.textContent='v'+(parseInt(String(window.__VER||'0').replace(/[^0-9]/g,''),10)||0);
+    e.setAttribute('title','点这里查新版（当前 v'+window.__VER+'）');
+  }
+  fix();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fix);
+  setTimeout(fix, 1200);
+}catch(e){}})();
 </script>
 </body>
 </html>
