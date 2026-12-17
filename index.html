@@ -1947,7 +1947,7 @@ try{
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 }catch(e){}})();
 
-try{setInterval(function(){try{if(S.view==="review"&&!document.hidden)reviewPoolGuard()}catch(e){}},4000)}catch(e){}window.__VER="1043";window.__BUILD="v1043verchip";try{var _hjR=JSON.parse(localStorage.getItem("kjhost:doc")||"null");if(_hjR&&_hjR.doc&&!((_hjR.doc.games||[]).length)){var _hjDd=new Date(),_hjT=_hjDd.getFullYear()+"-"+("0"+(_hjDd.getMonth()+1)).slice(-2)+"-"+("0"+_hjDd.getDate()).slice(-2);var _hjO=String(_hjR.doc.openDay||"").slice(0,10);if(_hjO&&_hjO!==_hjT){_hjR.doc.updated="";_hjR.doc.openDay=_hjT;localStorage.setItem("kjhost:doc",JSON.stringify(_hjR))}}}catch(_hje){};;try{setTimeout(function(){try{var V=Number(window.__VER||0)||0;if(Date.now()-Number(localStorage.getItem("nba2k:verchk")||0)<18e5)return;localStorage.setItem("nba2k:verchk",String(Date.now()));fetch(location.pathname+"?__p="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/__VER="(\d+)"/.exec(String(t||""));if(!m)return;var sv=Number(m[1])||0;if(!(sv>V))return;var k="kj:upd:"+sv;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}var un="";try{un=encodeURIComponent(localStorage.getItem("nba2k:uname")||"")}catch(e){}location.replace(location.pathname+"?v="+Date.now()+(un?"&u="+un:""))}).catch(function(){})}catch(e){}},7000)}catch(e){}window.__BLD="v968 状态条常显并按实际出分显示；工资按当天实际覆盖计数；未来场缺队明确提示；主播空态说真话；仍单源KJG算分";try{ document.addEventListener('DOMContentLoaded', function(){
+try{setInterval(function(){try{if(S.view==="review"&&!document.hidden)reviewPoolGuard()}catch(e){}},4000)}catch(e){}window.__VER="1044";window.__BUILD="v1044autoapply";try{var _hjR=JSON.parse(localStorage.getItem("kjhost:doc")||"null");if(_hjR&&_hjR.doc&&!((_hjR.doc.games||[]).length)){var _hjDd=new Date(),_hjT=_hjDd.getFullYear()+"-"+("0"+(_hjDd.getMonth()+1)).slice(-2)+"-"+("0"+_hjDd.getDate()).slice(-2);var _hjO=String(_hjR.doc.openDay||"").slice(0,10);if(_hjO&&_hjO!==_hjT){_hjR.doc.updated="";_hjR.doc.openDay=_hjT;localStorage.setItem("kjhost:doc",JSON.stringify(_hjR))}}}catch(_hje){};;try{setTimeout(function(){try{var V=Number(window.__VER||0)||0;if(Date.now()-Number(localStorage.getItem("nba2k:verchk")||0)<18e5)return;localStorage.setItem("nba2k:verchk",String(Date.now()));fetch(location.pathname+"?__p="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/__VER="(\d+)"/.exec(String(t||""));if(!m)return;var sv=Number(m[1])||0;if(!(sv>V))return;var k="kj:upd:"+sv;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}var un="";try{un=encodeURIComponent(localStorage.getItem("nba2k:uname")||"")}catch(e){}location.replace(location.pathname+"?v="+Date.now()+(un?"&u="+un:""))}).catch(function(){})}catch(e){}},7000)}catch(e){}window.__BLD="v968 状态条常显并按实际出分显示；工资按当天实际覆盖计数；未来场缺队明确提示；主播空态说真话；仍单源KJG算分";try{ document.addEventListener('DOMContentLoaded', function(){
   try{
     var b=document.createElement('div'); b.id='__verbadge';
     b.textContent='v'+window.__VER;
@@ -4571,18 +4571,54 @@ function faceoffHtml(t,_best){try{reviewWageFix()}catch{}try{if(_best){var e=bes
       .catch(function(){ return null; });
   }
 
+  /* v1044：gitee 配置没更高版本时，也兜底查 GitHub Pages 的 ver.txt + index.html */
+  function ghTry(){
+    return fetch('https://lipukui.github.io/nba2k-manager/ver.txt?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+      .then(function(t){
+        var sv=num(String(t||'').replace(/[^0-9]/g,''));
+        if(!(sv>num(window.__VER))) return null;
+        return fetch('https://lipukui.github.io/nba2k-manager/index.html?u='+Date.now(),{cache:'no-store'})
+          .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+          .then(function(h){ var m=h&&h.match(/__VER\s*=\s*["\']?(\d+)/); return (h&&h.length>200000&&m&&num(m[1])>num(window.__VER))?h:null; });
+      }).catch(function(){ return null; });
+  }
+  /* v1044：下载完不必等下次重开——页面空闲 2.5 秒就直接原地换上新版 */
+  var AUTOH=null, AUTOT=null, AUTOB=0;
+  function later(){ if(AUTOT) clearTimeout(AUTOT); AUTOT=setTimeout(function(){
+      if(APPLYED || !AUTOH) return;
+      if(document.visibilityState!=='visible'){ later(); return; }
+      var hh=AUTOH; AUTOH=null;
+      if(apply(hh)) APPLYED=1;
+    },3000); }
+  function armAutoApply(h){
+    if(!h || APPLYED) return;
+    AUTOH=h;
+    if(!AUTOB){ AUTOB=1;
+      ['touchstart','mousedown','keydown','scroll','input'].forEach(function(ev){
+        document.addEventListener(ev, function(){ if(AUTOH && !APPLYED) later(); }, {passive:true});
+      });
+    }
+    later();
+  }
   function tick(){
     if(APPLYED) return;
     /* 【v65i】统一问共享配置（60 秒缓存），不再自己带 ?t= 反复拉同一份小包 */
     (window.__kjCfgGet ? window.__kjCfgGet() : Promise.resolve(null))
       .then(function(c){
-        if(!c) return null;
-        if(num(c.v) <= num(window.__VER)) return null;
-        return download(c);
+        if(c && num(c.v) > num(window.__VER)) return download(c);
+        return null;
+      })
+      .then(function(h){
+        if(h) return h;
+        return ghTry();
       })
       .then(function(h){
         if(!h) return;
-        return idbSet('live', {v:num(window.__VER) + 1, html:h, at:Date.now()}).catch(function(){ if(apply(h)) APPLYED=1; });
+        var hv=0; try{ var mm=h.match(/__VER\s*=\s*["\']?(\d+)/); hv=mm?num(mm[1]):0; }catch(e){}
+        return idbSet('live', {v:hv||(num(window.__VER)+1), html:h, at:Date.now()})
+          .catch(function(){ if(apply(h)) APPLYED=1; })
+          .then(function(){ if(!APPLYED) armAutoApply(h); });
       })
       .catch(function(){});
   }
@@ -4608,8 +4644,8 @@ function faceoffHtml(t,_best){try{reviewWageFix()}catch{}try{if(_best){var e=bes
     /* 首次打开：本地已存了更新版就直接用（几乎无感，因为是从手机本地读） */
     idbGet('live').then(function(o){
       if(o && o.html && num(o.v) > num(window.__VER)){ if(apply(o.html)) APPLYED=1; return; }
-      setTimeout(tick, 6000);
-    }).catch(function(){ setTimeout(tick, 6000); });
+      setTimeout(tick, 9000);
+    }).catch(function(){ setTimeout(tick, 9000); });
     setInterval(function(){ if(!APPLYED) tick(); }, 300000);
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && !APPLYED) tick(); });
     /* v683：运行中不再 8 秒空闲自动换页，避免 document.write 白屏 */
